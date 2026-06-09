@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yufang Frida — Visual & Experience Designer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        :root {
+            --bg: #0b0b0a;
+            --surface: #111110;
+            --surface-2: #1a1a17;
+            --border: rgba(255,255,255,0.07);
+            --border-h: rgba(255,255,255,0.16);
+            --text: #f0ede6;
+            --muted: #6a6860;
+            --mid: #a8a49c;
+            --accent: #c9a05e;
+            --serif: 'Cormorant Garamond',Georgia,serif;
+            --mono: 'DM Mono',monospace;
+            --sans: 'Instrument Sans',system-ui,sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--sans);
+            overflow-x: hidden;
+            cursor: none
+        }
+
+        /* ── CURSOR ── */
+        .cur {
+            position: fixed;
+            width: 7px;
+            height: 7px;
+            background: var(--accent);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%,-50%)
+        }
+
+        .cur-ring {
+            position: fixed;
+            width: 30px;
+            height: 30px;
+            border: 1px solid rgba(201,160,94,.35);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9998;
+            transform: translate(-50%,-50%);
+            transition: width .28s,height .28s,opacity .28s
+        }
+
+        /* ── NAV ── */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.3rem 3rem;
+            background: linear-gradient(to bottom,rgba(11,11,10,.9) 0%,transparent 100%)
+        }
+
+        .nav-logo {
+            font-family: var(--serif);
+            font-size: 1rem;
+            font-weight: 300;
+            letter-spacing: .06em;
+            color: var(--text);
+            text-decoration: none;
+            cursor: none
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none
+        }
+
+            .nav-links a {
+                font-family: var(--mono);
+                font-size: .68rem;
+                letter-spacing: .12em;
+                color: var(--muted);
+                text-decoration: none;
+                text-transform: uppercase;
+                transition: color .2s;
+                cursor: none
+            }
+
+                .nav-links a:hover {
+                    color: var(--text)
+                }
+
+        /* ── HERO ── */
+        .hero {
+            position: relative;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 0 3rem 5rem;
+            overflow: hidden
+        }
+
+        /* hero video bg */
+        .hero-video-bg {
+            position: absolute;
+            inset: 0;
+            z-index: 0
+        }
+
+            .hero-video-bg video {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                opacity: .45
+            }
+
+            .hero-video-bg::after {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(to top,rgba(11,11,10,1) 0%,rgba(11,11,10,.5) 40%,rgba(11,11,10,.2) 100%)
+            }
+
+        /* hero placeholder */
+        .hero-bg-placeholder {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            background: radial-gradient(ellipse at 60% 40%,rgba(201,160,94,.06) 0%,transparent 60%)
+        }
+
+        .hero-bg-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%,-50%);
+            font-family: var(--serif);
+            font-size: clamp(80px,16vw,220px);
+            font-weight: 600;
+            font-style: italic;
+            color: transparent;
+            -webkit-text-stroke: 1px rgba(201,160,94,.05);
+            white-space: nowrap;
+            pointer-events: none;
+            user-select: none;
+            letter-spacing: -.02em
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 740px
+        }
+
+        .hero-tag {
+            font-family: var(--mono);
+            font-size: .68rem;
+            letter-spacing: .14em;
+            color: var(--accent);
+            text-transform: uppercase;
+            margin-bottom: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: .7rem
+        }
+
+            .hero-tag::before {
+                content: '';
+                width: 20px;
+                height: 1px;
+                background: var(--accent);
+                display: inline-block
+            }
+
+        h1 {
+            font-family: var(--serif);
+            font-size: clamp(2.8rem,6.5vw,5.8rem);
+            font-weight: 300;
+            line-height: 1.0;
+            letter-spacing: -.02em;
+            margin-bottom: 1.6rem
+        }
+
+            h1 em {
+                font-style: italic;
+                color: var(--accent)
+            }
+
+        .hero-desc {
+            font-size: .98rem;
+            color: var(--mid);
+            max-width: 440px;
+            line-height: 1.75;
+            margin-bottom: 2.4rem
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 1.4rem;
+            align-items: center
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: .5rem;
+            background: var(--accent);
+            color: #0b0b0a;
+            font-family: var(--mono);
+            font-size: .68rem;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            text-decoration: none;
+            padding: .8rem 1.8rem;
+            cursor: none;
+            transition: opacity .2s
+        }
+
+            .btn-primary:hover {
+                opacity: .82
+            }
+
+        .btn-ghost {
+            font-family: var(--mono);
+            font-size: .68rem;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--muted);
+            text-decoration: none;
+            cursor: none;
+            transition: color .2s
+        }
+
+            .btn-ghost:hover {
+                color: var(--text)
+            }
+
+        /* ── SECTION SHELL ── */
+        section {
+            padding: 5rem 3rem
+        }
+
+        .sec-label {
+            font-family: var(--mono);
+            font-size: .65rem;
+            letter-spacing: .18em;
+            color: var(--muted);
+            text-transform: uppercase;
+            margin-bottom: 3rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem
+        }
+
+            .sec-label::after {
+                content: '';
+                flex: 1;
+                height: 1px;
+                background: var(--border)
+            }
+
+        /* ── FILTER TABS ── */
+        .filter-tabs {
+            display: flex;
+            gap: .45rem;
+            margin-bottom: 2.5rem;
+            flex-wrap: wrap
+        }
+
+        .ftab {
+            font-family: var(--mono);
+            font-size: .62rem;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--muted);
+            border: 1px solid var(--border);
+            padding: .35rem .95rem;
+            background: none;
+            cursor: none;
+            transition: all .18s
+        }
+
+            .ftab:hover {
+                border-color: var(--border-h);
+                color: var(--mid)
+            }
+
+            .ftab.active {
+                border-color: var(--accent);
+                color: var(--accent)
+            }
+
+        /* ── PROJECT LIST ── */
+        .projects-list {
+            display: flex;
+            flex-direction: column
+        }
+
+        .proj {
+            border-top: 1px solid var(--border);
+            display: grid;
+            grid-template-columns: 52px 1fr 1.1fr;
+            gap: 0;
+            align-items: start;
+            padding: 2.5rem 0;
+            transition: background .2s
+        }
+
+            .proj:last-child {
+                border-bottom: 1px solid var(--border)
+            }
+
+            .proj:hover {
+                background: rgba(255,255,255,.012)
+            }
+
+        .proj-num {
+            font-family: var(--mono);
+            font-size: .63rem;
+            color: var(--muted);
+            letter-spacing: .05em;
+            padding-top: .25rem
+        }
+
+        .proj-info {
+            padding-right: 2.5rem
+        }
+
+        .proj-cat {
+            font-family: var(--mono);
+            font-size: .6rem;
+            letter-spacing: .12em;
+            color: var(--accent);
+            text-transform: uppercase;
+            margin-bottom: .55rem
+        }
+
+        .proj-title {
+            font-family: var(--serif);
+            font-size: clamp(1.6rem,2.6vw,2.4rem);
+            font-weight: 300;
+            line-height: 1.1;
+            margin-bottom: .75rem;
+            letter-spacing: -.01em
+        }
+
+        .proj-desc {
+            font-size: .86rem;
+            color: var(--mid);
+            line-height: 1.75;
+            margin-bottom: 1.2rem;
+            max-width: 340px
+        }
+
+        .tools-label {
+            font-family: var(--mono);
+            font-size: .58rem;
+            letter-spacing: .1em;
+            color: var(--muted);
+            text-transform: uppercase;
+            margin-bottom: .4rem
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .35rem;
+            margin-bottom: .75rem
+        }
+
+        .tag {
+            font-family: var(--mono);
+            font-size: .58rem;
+            letter-spacing: .04em;
+            color: var(--muted);
+            border: 1px solid var(--border);
+            padding: .2rem .55rem
+        }
+
+        .tag-t {
+            color: rgba(201,160,94,.7);
+            border-color: rgba(201,160,94,.2);
+            background: rgba(201,160,94,.04)
+        }
+
+        /* ── MEDIA PANEL ── */
+        .proj-media {
+            display: flex;
+            flex-direction: column;
+            gap: 6px
+        }
+
+        /* video wrapper */
+        .vid-wrap {
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            background: var(--surface)
+        }
+
+            .vid-wrap.ar-16-9 {
+                aspect-ratio: 16/9
+            }
+
+            .vid-wrap.ar-9-16 {
+                aspect-ratio: 9/16;
+                max-width: 280px
+            }
+
+            .vid-wrap.ar-1-1 {
+                aspect-ratio: 1/1;
+                max-width: 340px
+            }
+
+            .vid-wrap.ar-4-3 {
+                aspect-ratio: 4/3
+            }
+
+            .vid-wrap iframe {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                border: none
+            }
+
+        /* image — 优化为原比例自适应，单张下放 */
+        .img-wrap {
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            cursor: zoom-in; /* 鼠标指针变成放大镜 */
+        }
+
+            .img-wrap img {
+                display: block;
+                width: 100%;
+                height: auto;
+                object-fit: contain;
+                transition: opacity .3s
+            }
+            .img-wrap img {
+                transition: transform .35s ease, opacity .35s ease;
+            }
+
+            .img-wrap:hover img {
+                transform: scale(1.04);
+                opacity: .92;
+            }
+
+        .img-title {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            z-index: 10;
+            padding: 6px 12px;
+            background: rgba(11,11,10,.75);
+            border: 1px solid rgba(255,255,255,.08);
+            border-radius: 20px;
+            color: var(--text);
+            font-family: var(--mono);
+            font-size: .58rem;
+            letter-spacing: .04em;
+            opacity: 0;
+            transform: translateY(-4px);
+            transition: opacity .25s ease, transform .25s ease;
+        }
+
+        .img-wrap:hover .img-title {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+                .img-wrap img:hover {
+                    opacity: .88
+                }
+
+            /* 创建悬停时的半透明遮罩与高级放大镜图标 */
+            .img-wrap::after {
+                content: '🔍';
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%) scale(0.8);
+                font-size: 1.3rem;
+                background: rgba(11, 11, 10, 0.85);
+                border: 1px solid var(--border-h);
+                width: 46px;
+                height: 46px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                opacity: 0;
+                transition: all 0.25s ease;
+                pointer-events: none; /* 确保不干扰点击事件 */
+                z-index: 5;
+            }
+
+            /* 鼠标悬停时显现放大图标 */
+            .img-wrap:hover::after {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+
+        /* ── 全屏灯箱弹窗样式 ── */
+        .lightbox-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(11, 11, 10, 0.96);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            cursor: zoom-out; /* 点击任意位置即可退出 */
+        }
+
+            .lightbox-overlay.active {
+                opacity: 1;
+                pointer-events: auto;
+            }
+
+        .lightbox-img {
+            max-width: 92vw;
+            max-height: 92vh;
+            object-fit: contain;
+            transform: scale(0.96);
+            transition: transform 0.3s ease;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+        }
+
+        .lightbox-overlay.active .lightbox-img {
+            transform: scale(1);
+        }
+
+        /* 弹窗右上角的关闭提示文字 */
+        .lightbox-close {
+            position: absolute;
+            top: 2rem;
+            right: 3rem;
+            font-family: var(--mono);
+            font-size: .65rem;
+            letter-spacing: .14em;
+            color: var(--muted);
+            text-transform: uppercase;
+        }
+
+        /* placeholder */
+        .vid-ph {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: .8rem;
+            position: relative;
+            overflow: hidden
+        }
+
+            .vid-ph::before {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background: repeating-linear-gradient(45deg,transparent,transparent 12px,rgba(255,255,255,.01) 12px,rgba(255,255,255,.01) 13px)
+            }
+
+        .play-btn {
+            width: 44px;
+            height: 44px;
+            border: 1px solid var(--border-h);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 1
+        }
+
+        .ph-hint {
+            font-family: var(--mono);
+            font-size: .58rem;
+            letter-spacing: .08em;
+            color: var(--muted);
+            text-transform: uppercase;
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 0 1rem
+        }
+
+        /* ── VISUAL PRACTICE ── */
+        .visual-section {
+            background: var(--surface);
+            padding: 5rem 3rem
+        }
+
+        .visual-grid {
+            columns: 2;
+            column-gap: 6px;
+            margin-top: 0
+        }
+
+        .visual-item {
+            break-inside: avoid;
+            margin-bottom: 6px;
+            position: relative;
+            cursor: none
+        }
+
+            .visual-item:hover .visual-overlay {
+                opacity: 1
+            }
+
+        .visual-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(11,11,10,.7);
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: flex-end;
+            padding: 1rem;
+            opacity: 0;
+            transition: opacity .25s;
+            z-index: 2
+        }
+
+        .visual-overlay-title {
+            font-family: var(--serif);
+            font-size: 1.1rem;
+            font-weight: 300;
+            color: var(--text);
+            margin-bottom: .25rem
+        }
+
+        .visual-overlay-sub {
+            font-family: var(--mono);
+            font-size: .6rem;
+            letter-spacing: .1em;
+            color: var(--accent);
+            text-transform: uppercase
+        }
+
+        /* video in visual grid */
+        .vg-vid {
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            background: var(--surface)
+        }
+
+            .vg-vid.r-16-9 {
+                aspect-ratio: 16/9
+            }
+
+            .vg-vid.r-9-16 {
+                aspect-ratio: 9/16
+            }
+
+            .vg-vid.r-1-1 {
+                aspect-ratio: 1/1
+            }
+
+            .vg-vid.r-4-3 {
+                aspect-ratio: 4/3
+            }
+
+            .vg-vid iframe {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                border: none
+            }
+
+        /* placeholder for visual grid */
+        .vg-ph {
+            width: 100%;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+            .vg-ph.r-16-9 {
+                aspect-ratio: 16/9
+            }
+
+            .vg-ph.r-9-16 {
+                aspect-ratio: 9/16
+            }
+
+            .vg-ph.r-1-1 {
+                aspect-ratio: 1/1
+            }
+
+        .vg-ph-inner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: .6rem
+        }
+
+        .vg-ph .play-btn {
+            width: 36px;
+            height: 36px
+        }
+
+        .vg-ph-label {
+            font-family: var(--mono);
+            font-size: .58rem;
+            letter-spacing: .08em;
+            color: var(--muted);
+            text-transform: uppercase;
+            text-align: center
+        }
+
+        /* ── ABOUT ── */
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5rem;
+            align-items: start
+        }
+
+        .about-h {
+            font-family: var(--serif);
+            font-size: clamp(1.9rem,3.5vw,3.2rem);
+            font-weight: 300;
+            line-height: 1.1;
+            margin-bottom: 1.6rem;
+            letter-spacing: -.01em
+        }
+
+            .about-h em {
+                font-style: italic;
+                color: var(--mid)
+            }
+
+        .about-p {
+            font-size: .9rem;
+            color: var(--mid);
+            line-height: 1.8;
+            margin-bottom: 1rem
+        }
+
+        .skill-list {
+            list-style: none;
+            border-top: 1px solid var(--border)
+        }
+
+            .skill-list li {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: .75rem 0;
+                border-bottom: 1px solid var(--border);
+                font-size: .84rem
+            }
+
+                .skill-list li span:first-child {
+                    color: var(--mid)
+                }
+
+        .sk-meta {
+            display: flex;
+            align-items: center;
+            gap: .8rem
+        }
+
+        .sk-bar {
+            width: 52px;
+            height: 1.5px;
+            background: var(--surface-2);
+            position: relative;
+            overflow: hidden
+        }
+
+        .sk-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: var(--accent);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform .9s cubic-bezier(.4,0,.2,1)
+        }
+
+        .sk-lab {
+            font-family: var(--mono);
+            font-size: .58rem;
+            letter-spacing: .06em;
+            color: var(--muted);
+            text-transform: uppercase
+        }
+
+        /* ── CONTACT ── */
+        .contact-section {
+            padding: 5rem 3rem 7rem;
+            border-top: 1px solid var(--border)
+        }
+
+        .contact-inner {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 3rem
+        }
+
+        .contact-h {
+            font-family: var(--serif);
+            font-size: clamp(2.8rem,6vw,5.2rem);
+            font-weight: 300;
+            line-height: 1.0;
+            letter-spacing: -.03em
+        }
+
+            .contact-h em {
+                font-style: italic;
+                color: var(--accent)
+            }
+
+        .contact-links {
+            display: flex;
+            flex-direction: column;
+            gap: .8rem;
+            align-items: flex-end
+        }
+
+        .contact-lnk {
+            display: flex;
+            align-items: center;
+            gap: .6rem;
+            font-family: var(--mono);
+            font-size: .7rem;
+            letter-spacing: .08em;
+            color: var(--muted);
+            text-decoration: none;
+            text-transform: uppercase;
+            cursor: none;
+            transition: color .2s
+        }
+
+            .contact-lnk:hover {
+                color: var(--accent)
+            }
+
+            .contact-lnk::after {
+                content: '↗';
+                font-size: .8em
+            }
+
+        footer {
+            padding: 1.6rem 3rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between
+        }
+
+            footer p {
+                font-family: var(--mono);
+                font-size: .6rem;
+                letter-spacing: .06em;
+                color: var(--muted);
+                text-transform: uppercase
+            }
+
+        /* ── REVEAL ── */
+        .reveal {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity .6s ease,transform .6s ease
+        }
+
+            .reveal.visible {
+                opacity: 1;
+                transform: translateY(0)
+            }
+
+        .d1 {
+            transition-delay: .1s
+        }
+
+        .d2 {
+            transition-delay: .2s
+        }
+
+        .d3 {
+            transition-delay: .3s
+        }
+
+        /* ── RESPONSIVE ── */
+        @media(max-width:860px) {
+            nav {
+                padding: 1.2rem 1.5rem
+            }
+
+            .hero, section, .visual-section, .contact-section, footer {
+                padding-left: 1.5rem;
+                padding-right: 1.5rem
+            }
+
+            .proj {
+                grid-template-columns: 1fr;
+                gap: 1.6rem;
+                padding: 1.8rem 0
+            }
+
+            .proj-num {
+                display: none
+            }
+
+            .proj-info {
+                padding-right: 0
+            }
+
+            .about-grid {
+                grid-template-columns: 1fr;
+                gap: 2.5rem
+            }
+
+            .contact-inner {
+                flex-direction: column;
+                align-items: flex-start
+            }
+
+            .contact-links {
+                align-items: flex-start
+            }
+
+            .visual-grid {
+                columns: 1
+            }
+
+            .vid-wrap.ar-9-16 {
+                max-width: 100%
+            }
+
+            .vid-wrap.ar-1-1 {
+                max-width: 100%
+            }
+
+            body {
+                cursor: auto
+            }
+
+            .cur, .cur-ring {
+                display: none
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cur" id="cur"></div>
+    <div class="cur-ring" id="curRing"></div>
+
+    <nav>
+        <a href="#" class="nav-logo">Yufang Frida</a>
+        <ul class="nav-links">
+            <li><a href="#work">Work</a></li>
+            <li><a href="#visual">Visual</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-video-bg">
+            <video autoplay muted loop playsinline src="assets/hero-bg.mp4"></video>
+        </div>
+        <div class="hero-bg-placeholder">
+            <div class="hero-bg-text" aria-hidden="true">Frida</div>
+        </div>
+
+        <div class="hero-content">
+            <p class="hero-tag reveal">Visual &amp; Experience Designer</p>
+            <h1 class="reveal d1">Making the<br><em>invisible</em><br>felt.</h1>
+            <p class="hero-desc reveal d2">
+                I design immersive digital experiences — from mixed reality environments to motion-driven visual narratives. Currently completing an MA in Digital Design at the University of Leeds.
+            </p>
+            <div class="hero-actions reveal d3">
+                <a href="#work" class="btn-primary">
+                    View Work
+                    <svg width="10" height="10" viewBox="0 0 12 12" fill="none"><path d="M2 6h8M6 2l4 4-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </a>
+                <a href="#contact" class="btn-ghost">Get in touch →</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="work">
+        <p class="sec-label">Selected Work — 2024–2025</p>
+
+        <div class="filter-tabs" id="filterTabs">
+            <button class="ftab active" data-f="all">All</button>
+            <button class="ftab" data-f="xr">XR / MR</button>
+            <button class="ftab" data-f="product">Product</button>
+            <button class="ftab" data-f="ux">UX / UI</button>
+            <button class="ftab" data-f="install">Installation</button>
+            <button class="ftab" data-f="critical">Critical</button>
+        </div>
+
+        <div class="projects-list" id="projList">
+
+            <div class="proj reveal" data-c="xr">
+                <div class="proj-num">01</div>
+                <div class="proj-info">
+                    <p class="proj-cat">Mixed Reality · Health Education</p>
+                    <h2 class="proj-title">DentiSense</h2>
+                    <p class="proj-desc">MR patient education for adolescents on Meta Quest 3 — tooth mascot with emotional states, hand-tracked poke interactions, timeline slider driving cavity progression models.</p>
+                    <p class="tools-label">Tools &amp; Software</p>
+                    <div class="tags">
+                        <span class="tag tag-t">Unity 2022 / URP</span>
+                        <span class="tag tag-t">Meta Quest 3</span>
+                        <span class="tag tag-t">Blender</span>
+                        <span class="tag tag-t">C# / Coroutines</span>
+                        <span class="tag tag-t">ISDK Hand Tracking</span>
+                        <span class="tag tag-t">FFmpeg VP8 WebM</span>
+                        <span class="tag tag-t">Figma</span>
+                    </div>
+                    <div class="tags">
+                        <span class="tag">MR Experience</span>
+                        <span class="tag">Spatial UI</span>
+                        <span class="tag">UX Research</span>
+                    </div>
+                </div>
+                <div class="proj-media">
+                    <a href="https://youtu.be/2xDCOhmhNU0"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="video-cover">
+                        <img src="https://img.youtube.com/vi/2xDCOhmhNU0/hqdefault.jpg"
+                             alt="DentiSense Demo Video">
+
+                        <div class="play-btn">
+                            <svg width="20" height="20" viewBox="0 0 16 16" fill="none">
+                                <path d="M4 2.5L13 8L4 13.5V2.5Z" fill="white"></path>
+                            </svg>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <div class="proj reveal" data-c="xr">
+                <div class="proj-num">02</div>
+                <div class="proj-info">
+                    <p class="proj-cat">Mixed Reality · MA Thesis</p>
+                    <h2 class="proj-title">Bloomhood</h2>
+                    <p class="proj-desc">
+                        A planting game that emphasizes collaborative efforts among multipleplayers to jointly establish a community garden, explores how virtual reality technology can transform simplegardening activities into collaborative experiences, thereby enhancing thecohesion of the communityving world called “Gum Planet,” where the mascot, YaYa, guides users on a fun and meaningful journey of exploration and healing.
+                    </p>
+                    <p class="tools-label">Tools &amp; Software</p>
+                    <div class="tags">
+                        <span class="tag tag-t">Unity 2022 / URP</span>
+                        <span class="tag tag-t">Meta Quest 3</span>
+                        <span class="tag tag-t">Blender</span>
+                        <span class="tag tag-t">OVR Hand Tracking</span>
+                        <span class="tag tag-t">Shader Graph</span>
+                        <span class="tag tag-t">Spatial Anchors</span>
+                        <span class="tag tag-t">C#</span>
+                    </div>
+                    <div class="tags">
+                        <span class="tag">Thesis</span>
+                        <span class="tag">Spatial Design</span>
+                        <span class="tag">Cultural Heritage</span>
+                        <span class="tag">ART Theory</span>
+                    </div>
+                </div>
+                <div class="proj-media">
+                    <a href="https://youtu.be/mqQYi3t7YqE"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="video-cover">
+
+                        <img src="https://img.youtube.com/vi/mqQYi3t7YqE/hqdefault.jpg"
+                             alt="Project Demo Video">
+
+                        <div class="play-btn">
+                            <svg width="20" height="20" viewBox="0 0 16 16" fill="none">
+                                <path d="M4 2.5L13 8L4 13.5V2.5Z" fill="white"></path>
+                            </svg>
+                        </div>
+
+                    </a>
+                </div>
+            </div>
+
+            <div class="proj reveal" data-c="xr critical">
+                <div class="proj-num">03</div>
+                <div class="proj-info">
+                    <p class="proj-cat">Speculative Design · VR Interface</p>
+                    <h2 class="proj-title">BabyScreener</h2>
+                    <p class="proj-desc">Speculative VR bioethics interface set in 2050 Seoul — scan-reveal animations, arc gauge interactions, embryo discard decision flow across five UI panels.</p>
+                    <p class="tools-label">Tools &amp; Software</p>
+                    <div class="tags">
+                        <span class="tag tag-t">Unity / URP</span>
+                        <span class="tag tag-t">Meta Quest 3</span>
+                        <span class="tag tag-t">C# State Machine</span>
+                        <span class="tag tag-t">XR Ray Interactor</span>
+                        <span class="tag tag-t">After Effects</span>
+                        <span class="tag tag-t">Figma</span>
+                    </div>
+                    <div class="tags">
+                        <span class="tag">Speculative Design</span>
+                        <span class="tag">Bioethics</span>
+                        <span class="tag">Motion Design</span>
+                    </div>
+                </div>
+                <div class="proj-media">
+                    <a href="https://youtube.com/shorts/Kny1RV0Cabg?feature=share"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="video-cover">
+
+                        <img src="https://img.youtube.com/vi/Kny1RV0Cabg/hqdefault.jpg"
+                             alt="Project Demo Video">
+
+                        <div class="play-btn">
+                            <svg width="20" height="20" viewBox="0 0 16 16" fill="none">
+                                <path d="M4 2.5L13 8L4 13.5V2.5Z" fill="white"></path>
+                            </svg>
+                        </div>
+
+                    </a>
+                </div>
+            </div>
+
+            <div class="proj reveal" data-c="product">
+                <div class="proj-num">04</div>
+                <div class="proj-info">
+                    <p class="proj-cat">Product Design · Prototype</p>
+                    <h2 class="proj-title">Purple Clay Coffee Maker</h2>
+                    <p class="proj-desc">Yixing Zisha pot culture fused with automatic coffee machine form — user interviews, competitive analysis, Blender 3D modelling, and hand-built physical prototype with 3D-printed zisha clay strainer.</p>
+                    <p class="tools-label">Tools &amp; Software</p>
+                    <div class="tags">
+                        <span class="tag tag-t">Blender</span>
+                        <span class="tag tag-t">Keyshot</span>
+                        <span class="tag tag-t">3D Printing</span>
+                        <span class="tag tag-t">Physical Prototyping</span>
+                        <span class="tag tag-t">Adobe Illustrator</span>
+                        <span class="tag tag-t">Figma</span>
+                    </div>
+                    <div class="tags">
+                        <span class="tag">Industrial Design</span>
+                        <span class="tag">Cultural Fusion</span>
+                        <span class="tag">User Research</span>
+                    </div>
+                </div>
+                <div class="proj-media">
+                    <div class="img-wrap"><img src="assets/purple-clay-1.png" alt="Purple Clay — overview and research" loading="lazy"></div>
+                    <div class="img-wrap"><img src="assets/purple-clay-2.jpg" alt="Purple Clay — competitive analysis" loading="lazy"></div>
+                    <div class="img-wrap"><img src="assets/purple-clay-3.jpg" alt="Purple Clay — 3D modelling and sketches" loading="lazy"></div>
+                    <div class="img-wrap"><img src="assets/purple-clay-4.png" alt="Purple Clay — exploded diagram" loading="lazy"></div>
+                </div>
+            </div>
+
+            <div class="proj reveal" data-c="install critical">
+                <div class="proj-num">05</div>
+                <div class="proj-info">
+                    <p class="proj-cat">Installation Art · Interaction Design</p>
+                    <h2 class="proj-title">Nurses' Damocles Signalling</h2>
+                    <p class="proj-desc">Interactive installation in hospital space — syringe-triggered Arduino spark mechanisms create a visceral experience of nurses' emotional pressure versus clinical efficiency.</p>
+                    <p class="tools-label">Tools &amp; Software</p>
+                    <div class="tags">
+                        <span class="tag tag-t">Arduino</span>
+                        <span class="tag tag-t">Physical Fabrication</span>
+                        <span class="tag tag-t">3D Printing</span>
+                        <span class="tag tag-t">Circuit Design</span>
+                        <span class="tag tag-t">Adobe Illustrator</span>
+                        <span class="tag tag-t">Blender</span>
+                    </div>
+                    <div class="tags">
+                        <span class="tag">Critical Design</span>
+                        <span class="tag">Social Research</span>
+                        <span class="tag">Physical Computing</span>
+                    </div>
+                </div>
+                <div class="proj-media">
+                    <div class="img-wrap"><img src="assets/nurses-1.jpg" alt="Nurses — concept and research" loading="lazy"></div>
+                    <div class="img-wrap"><img src="assets/nurses-2.png" alt="Nurses — circuit development" loading="lazy"></div>
+                    <div class="img-wrap"><img src="assets/nurses-3.png" alt="Nurses — exhibition with lit sparks" loading="lazy"></div>
+                </div>
+            </div>
+
+            <div class="proj reveal" data-c="ux">
+                <div class="proj-num">06</div>
+                <div class="proj-info">
+                    <p class="proj-cat">UX / UI Design · Web Platform</p>
+                    <h2 class="proj-title">PredX Iteration</h2>
+                    <p class="proj-desc">Iterative redesign of an AI-human prediction market platform — competitive analysis, persona development, user journey maps, and full high-fidelity UI across Welcome, Agent Profile, Evaluation, and Marketplace pages.</p>
+                    <p class="tools-label">Tools &amp; Software</p>
+                    <div class="tags">
+                        <span class="tag tag-t">Figma</span>
+                        <span class="tag tag-t">FigJam</span>
+                        <span class="tag tag-t">After Effects</span>
+                        <span class="tag tag-t">Adobe Illustrator</span>
+                    </div>
+                    <div class="tags">
+                        <span class="tag">UX Research</span>
+                        <span class="tag">High-Fidelity UI</span>
+                        <span class="tag">Group Collaboration</span>
+                    </div>
+                </div>
+                <div class="proj-media">
+
+                    <div class="img-wrap">
+                        <img src="assets/predx-1.png"
+                             alt="PredX — high fidelity UI multi-device"
+                             loading="lazy">
+
+                        <div class="img-title">
+                            Home → Application Design
+                        </div>
+                    </div>
+
+                    <div class="img-wrap">
+                        <img src="assets/predx-2.png"
+                             alt="PredX — user journey map"
+                             loading="lazy">
+
+                        <div class="img-title">
+                            High-Fidelity Agent Configuration
+                        </div>
+                    </div>
+
+                    <div class="img-wrap">
+                        <img src="assets/predx-3.png"
+                             alt="PredX — system design and blueprint"
+                             loading="lazy">
+
+                        <div class="img-title">
+                            Component Color Solution
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="proj reveal" data-c="critical">
+                <div class="proj-num">07</div>
+                <div class="proj-info">
+                    <p class="proj-cat">Critical Design · Concept &amp; Model</p>
+                    <h2 class="proj-title">Whale's Pasture</h2>
+                    <p class="proj-desc">Speculative ecological design — engineered barnacle-like organisms sustaining whale migration and ocean nutrient cycles without death as the trigger. Concept, hand illustration, physical model, and ocean layer system design.</p>
+                    <p class="tools-label">Tools &amp; Software</p>
+                    <div class="tags">
+                        <span class="tag tag-t">Blender</span>
+                        <span class="tag tag-t">Procreate</span>
+                        <span class="tag tag-t">Photoshop</span>
+                        <span class="tag tag-t">Adobe Illustrator</span>
+                        <span class="tag tag-t">Physical Model Making</span>
+                    </div>
+                    <div class="tags">
+                        <span class="tag">Speculative Design</span>
+                        <span class="tag">Ecological Systems</span>
+                        <span class="tag">Illustration</span>
+                    </div>
+                </div>
+                <div class="proj-media">
+                    <div class="img-wrap"><img src="assets/whale-1.png" alt="Whale's Pasture — concept cover" loading="lazy"></div>
+                    <div class="img-wrap"><img src="assets/whale-2.png" alt="Whale's Pasture — ocean ranch layer design" loading="lazy"></div>
+                    <div class="img-wrap"><img src="assets/whale-3.png" alt="Whale's Pasture — detailed illustration" loading="lazy"></div>
+                    <div class="img-wrap"><img src="assets/whale-4.png" alt="Whale's Pasture — physical model study" loading="lazy"></div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="visual-section" id="visual">
+        <p class="sec-label">Visual Practice</p>
+        <p style="font-size:.9rem;color:var(--mid);max-width:480px;margin-bottom:3rem;line-height:1.7">
+            Motion experiments, 3D studies, and generative explorations — work made for the pleasure of making.
+        </p>
+
+        <div class="visual-grid">
+
+            <div class="visual-item reveal"
+                 onclick="window.location.href='https://drive.google.com/file/d/1gy5webJv2K67VdZEMVOzvkQWHIzUgFJR/preview'">
+
+                <div class="vg-ph r-1-1">
+                    <div class="vg-ph-inner">
+                        <div class="play-btn">
+                            <svg width="11" height="11" viewBox="0 0 16 16" fill="none">
+                                <path d="M4 2.5L13 8L4 13.5V2.5Z"
+                                      fill="rgba(201,160,94,.7)"></path>
+                            </svg>
+                        </div>
+                        <span class="vg-ph-label">图形构成动画<br>Graphic Composition</span>
+                    </div>
+                </div>
+
+                <div class="visual-overlay">
+                    <p class="visual-overlay-title">Graphic Composition</p>
+                    <p class="visual-overlay-sub">Motion · After Effects</p>
+                </div>
+            </div>
+
+            <div class="visual-item reveal d1">
+                <div class="vg-ph r-16-9">
+                    <div class="vg-ph-inner">
+                        <div class="play-btn">
+                            <svg width="11" height="11" viewBox="0 0 16 16" fill="none">
+                                <path d="M4 2.5L13 8L4 13.5V2.5Z" fill="rgba(201,160,94,.7)"></path>
+                            </svg>
+                        </div>
+                        <span class="vg-ph-label">Whale's Pasture<br>Ocean Layer</span>
+                    </div>
+                </div>
+
+                <div class="visual-overlay">
+                    <p class="visual-overlay-title">Whale's Pasture — Ocean Layer</p>
+                    <p class="visual-overlay-sub">3D · Blender · Motion</p>
+
+                    <div class="proj-media">
+                        <a href="https://youtu.be/ex3vzTT-xMU"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="video-cover">
+
+                            <img src="https://img.youtube.com/vi/ex3vzTT-xMU/hqdefault.jpg"
+                                 alt="Whale's Pasture Ocean Layer">
+
+                            <div class="play-btn">
+                                <svg width="20" height="20" viewBox="0 0 16 16" fill="none">
+                                    <path d="M4 2.5L13 8L4 13.5V2.5Z" fill="white"></path>
+                                </svg>
+                            </div>
+
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="visual-item reveal d1">
+                <div class="vg-ph r-16-9">
+                    <div class="vg-ph-inner">
+                        <div class="play-btn">
+                            <svg width="11" height="11" viewBox="0 0 16 16" fill="none">
+                                <path d="M4 2.5L13 8L4 13.5V2.5Z" fill="rgba(201,160,94,.7)"></path>
+                            </svg>
+                        </div>
+                        <span class="vg-ph-label">Structure of Musical Instrument Point Clouds<br>Point Cloud Object</span>
+                    </div>
+                </div>
+
+                <div class="visual-overlay">
+                    <p class="visual-overlay-title">Structure of Musical Instrument Point Clouds</p>
+                    <p class="visual-overlay-sub">Point Cloud · Motion</p>
+
+                    <div class="proj-media">
+                        <a href="https://youtube.com/shorts/ppcc9NL30-c?feature=share"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="video-cover">
+
+                            <img src="https://img.youtube.com/vi/ppcc9NL30-c/hqdefault.jpg"
+                                 alt="Point Cloud Object Demo Video">
+
+                            <div class="play-btn">
+                                <svg width="20" height="20" viewBox="0 0 16 16" fill="none">
+                                    <path d="M4 2.5L13 8L4 13.5V2.5Z" fill="white"></path>
+                                </svg>
+                            </div>
+
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="proj-media">
+                <a href="https://youtu.be/1-cAVfgPoJA"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="video-cover">
+
+                    <img src="https://img.youtube.com/vi/1-cAVfgPoJA/hqdefault.jpg"
+                         alt="Blender特效 AE剪辑 Demo Video">
+
+                    <div class="play-btn">
+                        <svg width="20" height="20" viewBox="0 0 16 16" fill="none">
+                            <path d="M4 2.5L13 8L4 13.5V2.5Z" fill="white"></path>
+                        </svg>
+                    </div>
+
+                </a>
+            </div>
+
+            <div class="visual-item reveal">
+                <div class="vg-ph r-16-9">
+                    <div class="vg-ph-inner">
+                        <div class="play-btn"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M4 2.5L13 8L4 13.5V2.5Z" fill="rgba(201,160,94,.7)" /></svg></div>
+                        <span class="vg-ph-label">岩画手势交互<br>Petroglyph Gesture</span>
+                    </div>
+                </div>
+                <div class="visual-overlay">
+                    <p class="visual-overlay-title">Petroglyph Gesture</p>
+                    <p class="visual-overlay-sub">Interaction · Motion</p>
+                    <div class="proj-media">
+                        <a href="https://www.youtube.com/watch?v=7aENoasldtg"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="video-cover">
+
+                            <img src="https://img.youtube.com/vi/7aENoasldtg/hqdefault.jpg"
+                                 alt="Project Demo Video">
+
+                            <div class="play-btn">
+                                <svg width="20" height="20" viewBox="0 0 16 16" fill="none">
+                                    <path d="M4 2.5L13 8L4 13.5V2.5Z" fill="white"></path>
+                                </svg>
+                            </div>
+
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="visual-item reveal d1">
+                <div class="vg-ph r-16-9">
+                    <div class="vg-ph-inner">
+                        <div class="play-btn">
+                            <svg width="11" height="11" viewBox="0 0 16 16" fill="none">
+                                <path d="M4 2.5L13 8L4 13.5V2.5Z" fill="rgba(201,160,94,.7)"></path>
+                            </svg>
+                        </div>
+                        <span class="vg-ph-label">Whale's Pasture<br>Ocean Layer</span>
+                    </div>
+                </div>
+
+                <div class="visual-overlay">
+                    <p class="visual-overlay-title">Whale's Pasture — Ocean Layer</p>
+                    <p class="visual-overlay-sub">3D · Blender · Motion</p>
+
+                    <div class="proj-media">
+                        <a href="https://youtu.be/aSbMDgDl630"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="video-cover">
+
+                            <img src="https://img.youtube.com/vi/aSbMDgDl630/hqdefault.jpg"
+                                 alt="Whale's Pasture Ocean Layer">
+
+                            <div class="play-btn">
+                                <svg width="20" height="20" viewBox="0 0 16 16" fill="none">
+                                    <path d="M4 2.5L13 8L4 13.5V2.5Z" fill="white"></path>
+                                </svg>
+                            </div>
+
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="about" style="background:var(--surface)">
+        <p class="sec-label">About</p>
+        <div class="about-grid">
+            <div class="reveal">
+                <h2 class="about-h">Designing at the edge of the <em>physical and digital.</em></h2>
+                <p class="about-p">I'm a designer and maker working across mixed reality, motion, product design, and interactive installation. My practice spans the full pipeline — from cultural research and speculative concept to Unity development, 3D modelling, and physical prototyping.</p>
+                <p class="about-p">I'm drawn to work that carries cultural weight: experiences that let people encounter spatial ideas, material histories, and ethical questions through new technology.</p>
+                <p class="about-p" style="color:var(--muted)">Leeds, UK · MA Digital Design Futures, University of Leeds · Graduating Aug 2026 · Open to Junior Designer roles</p>
+                <br>
+                <a href="mailto:your@email.com" class="btn-primary" style="display:inline-flex;margin-top:.5rem">Say hello →</a>
+            </div>
+            <div class="reveal d1">
+                <ul class="skill-list">
+                    <li><span>Mixed Reality Design</span><div class="sk-meta"><div class="sk-bar"><div class="sk-fill" data-w=".92"></div></div><span class="sk-lab">Unity · Quest 3</span></div></li>
+                    <li><span>3D Modelling &amp; Rendering</span><div class="sk-meta"><div class="sk-bar"><div class="sk-fill" data-w=".85"></div></div><span class="sk-lab">Blender · Keyshot</span></div></li>
+                    <li><span>Motion &amp; Visual Design</span><div class="sk-meta"><div class="sk-bar"><div class="sk-fill" data-w=".83"></div></div><span class="sk-lab">After Effects</span></div></li>
+                    <li><span>UX / UI Design</span><div class="sk-meta"><div class="sk-bar"><div class="sk-fill" data-w=".88"></div></div><span class="sk-lab">Figma</span></div></li>
+                    <li><span>Physical Computing</span><div class="sk-meta"><div class="sk-bar"><div class="sk-fill" data-w=".72"></div></div><span class="sk-lab">Arduino · Fabrication</span></div></li>
+                    <li><span>Real-time Interaction</span><div class="sk-meta"><div class="sk-bar"><div class="sk-fill" data-w=".78"></div></div><span class="sk-lab">C# · TouchDesigner</span></div></li>
+                    <li><span>Illustration &amp; Concept Art</span><div class="sk-meta"><div class="sk-bar"><div class="sk-fill" data-w=".8"></div></div><span class="sk-lab">Procreate · Ai</span></div></li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section class="contact-section" id="contact">
+        <div class="contact-inner">
+            <h2 class="contact-h reveal">Let's make<br>something <em>real.</em></h2>
+            <div class="contact-links reveal d1">
+                <a href="yubufang@gmail.com" class="contact-lnk">yubufang@gmail.com</a>
+                <a href="https://github.com/yufangfrida" class="contact-lnk" target="_blank" rel="noopener">GitHub</a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2025 Yufang Frida</p>
+        <p>Leeds, UK — Open to opportunities</p>
+    </footer>
+
+    <div class="lightbox-overlay" id="lightbox">
+        <span class="lightbox-close">Click anywhere to close</span>
+        <img src="" alt="Zoomed view" class="lightbox-img" id="lightboxImg">
+    </div>
+
+    <script>
+        /* ── Cursor ── */
+        const cur=document.getElementById('cur'),ring=document.getElementById('curRing');
+        let mx=0,my=0,rx=0,ry=0;
+        document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+        (function tick(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(tick)})();
+
+        /* ── Scroll reveal + skill bars ── */
+        const obs=new IntersectionObserver(entries=>{
+        entries.forEach(e=>{
+        if(e.isIntersecting){
+        e.target.classList.add('visible');
+        e.target.querySelectorAll('.sk-fill').forEach(b=>{
+        setTimeout(()=>{b.style.transform=`scaleX(${b.dataset.w})`;},300);
+        });
+        }
+        });
+        },{threshold:.06});
+        document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+        /* ── Filter tabs ── */
+        document.querySelectorAll('.ftab').forEach(tab=>{
+        tab.addEventListener('click',()=>{
+        document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('active'));
+        tab.classList.add('active');
+        const f=tab.dataset.f;
+        let n=1;
+        document.querySelectorAll('.proj').forEach(p=>{
+        const show=f==='all'||(p.dataset.c||'').split(' ').includes(f);
+        p.style.display=show?'':'none';
+        if(show) p.querySelector('.proj-num').textContent=String(n++).padStart(2,'0');
+        });
+        });
+        });
+
+        /* ── 图片点击放大展示逻辑（Lightbox） ── */
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightboxImg');
+
+        document.querySelectorAll('.img-wrap img').forEach(img => {
+        img.addEventListener('click', (e) => {
+        e.stopPropagation(); // 阻止冒泡
+        lightboxImg.src = img.src;
+        lightboxImg.alt = img.alt;
+        lightbox.classList.add('active');
+
+        // 暂时隐藏自定义跟随鼠标，防止大图图层产生视觉干扰
+        if (cur) cur.style.display = 'none';
+        if (ring) ring.style.display = 'none';
+        });
+        });
+
+        // 点击全屏任意位置关闭
+        lightbox.addEventListener('click', () => {
+        lightbox.classList.remove('active');
+        // 恢复自定义鼠标
+        if (window.innerWidth > 860) {
+        if (cur) cur.style.display = 'block';
+        if (ring) ring.style.display = 'block';
+        }
+        });
+    </script>
+</body>
+</html>
